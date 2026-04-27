@@ -6,13 +6,13 @@
 /*   By: ryildiri <ryildiri@student.42kocaeli.com.t +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/22 23:32:10 by ryildiri          #+#    #+#             */
-/*   Updated: 2026/04/25 02:53:27 by ryildiri         ###   ########.fr       */
+/*   Updated: 2026/04/27 10:10:44 by ryildiri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	env_get_size(t_env *env)
+static int	env_get_size(t_env *env)
 {
 	int	size;
 
@@ -25,7 +25,7 @@ int	env_get_size(t_env *env)
 	return (size);
 }
 
-void	env_list_sort(t_env **env, int size)
+static void	env_list_sort(t_env **env, int size)
 {
 	int		i;
 	int		j;
@@ -49,7 +49,7 @@ void	env_list_sort(t_env **env, int size)
 	}
 }
 
-void	print_export_env(t_env **env, int size)
+static void	print_export_env(t_env **env, int size)
 {
 	int	i;
 
