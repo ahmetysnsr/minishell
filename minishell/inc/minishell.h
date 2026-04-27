@@ -6,7 +6,7 @@
 /*   By: ryildiri <ryildiri@student.42kocaeli.com.t +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/02 18:16:32 by asari             #+#    #+#             */
-/*   Updated: 2026/04/26 17:43:10 by ryildiri         ###   ########.fr       */
+/*   Updated: 2026/04/27 10:14:03 by ryildiri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -174,9 +174,6 @@ int		ft_export(t_cmd *cmd, t_env **env);
 int		ft_unset(t_cmd *cmd, t_env **env);
 int		ft_exit(t_cmd *cmd);
 int		ft_pwd(t_env *env);
-int		env_get__size(t_env *env);
-void	env_list_sort(t_env **env, int size);
-void	print_export_env(t_env **env, int size);
 int		print_sorted_export(t_env *env);
 int		is_valid(char *str);
 int		is_numeric_str(char *str);
