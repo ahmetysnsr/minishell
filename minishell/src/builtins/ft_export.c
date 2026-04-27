@@ -6,7 +6,7 @@
 /*   By: ryildiri <ryildiri@student.42kocaeli.com.t +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/22 18:35:22 by ryildiri          #+#    #+#             */
-/*   Updated: 2026/04/25 02:53:41 by ryildiri         ###   ########.fr       */
+/*   Updated: 2026/04/27 10:23:00 by ryildiri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,24 +15,24 @@
 static void	export_set(t_env **env, char *key, char *eq)
 {
 	char	*dup_key;
-	char	*dup_val;
+	char	*dup_value;
 
 	dup_key = gc_strdup(key, GC_PERM);
 	if (eq)
-		dup_val = gc_strdup(eq + 1, GC_PERM);
+		dup_value = gc_strdup(eq + 1, GC_PERM);
 	else
-		dup_val = NULL;
-	env_set_value(env, dup_key, dup_val);
+		dup_value = NULL;
+	env_set_value(env, dup_key, dup_value);
 }
 
 static int	process_export_arg(t_env **env, char *arg)
 {
-	char	*eq;
+	char	*equal;
 	char	*key;
 
-	eq = ft_strchr(arg, '=');
-	if (eq)
-		key = gc_substr(arg, 0, eq - arg, GC_TEMP);
+	equal = ft_strchr(arg, '=');
+	if (equal)
+		key = gc_substr(arg, 0, equal - arg, GC_TEMP);
 	else
 		key = arg;
 	if (!is_valid(key))
@@ -40,7 +40,7 @@ static int	process_export_arg(t_env **env, char *arg)
 		perror_and_sstatus("export", key, ERR_IDENTIFIER, EXIT_FAILURE);
 		return (EXIT_FAILURE);
 	}
-	export_set(env, key, eq);
+	export_set(env, key, equal);
 	return (EXIT_SUCCESS);
 }
 
