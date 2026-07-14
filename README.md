@@ -1,95 +1,119 @@
-*This project has been created as part of the 42 curriculum by ryildiri, asari.*
-
----
-
 # minishell
 
-## Description
+`minishell` is a Unix shell implementation written in C as part of the 42 curriculum. It recreates the core behavior of a command-line shell: parsing user input, expanding variables, handling redirections, executing commands, and managing built-ins.
 
-**minishell** is a project from the 42 school curriculum that challenges students to build a functional Unix shell from scratch in C. The goal is to deeply understand how shells work under the hood: how they parse and interpret command-line input, manage processes, handle file descriptors, and implement built-in commands.
+## Overview
 
-The shell supports interactive use with a prompt, command history, and handles a significant subset of bash behavior — including pipes, redirections, environment variables, and signals — while managing memory correctly and handling edge cases robustly.
+The project is organized as a pipeline:
 
-**Implemented features:**
+1. Read user input with `readline`
+2. Tokenize the line in the lexer
+3. Expand variables and remove quotes
+4. Parse tokens into commands and redirections
+5. Execute built-ins or external commands
+6. Handle signals and cleanup safely
 
-- Interactive prompt with command history (via `readline`)
-- Command execution through `PATH` or absolute/relative paths
-- Built-in commands: `echo`, `cd`, `pwd`, `export`, `unset`, `env`, `exit`
-- Redirections: `<`, `>`, `>>`, and `<<` (heredoc)
-- Pipes `|` to chain commands
-- Environment variable expansion (`$VAR`, `$?`)
-- Single and double quote handling
-- Signal handling: `Ctrl+C`, `Ctrl+D`, `Ctrl+\`
+The codebase also uses a custom garbage-collector-like allocator layer to simplify cleanup across parsing and execution stages.
 
----
+## Implemented features
 
-## Instructions
+- interactive prompt with history
+- environment variable expansion
+- single and double quote handling
+- pipes
+- input and output redirections
+- append redirection
+- heredoc support
+- built-in commands
+- signal handling for interactive use
+- PATH resolution for external commands
 
-### Requirements
+## Built-ins
 
-- A Unix-based system (Linux or macOS)
-- `readline` library
-- `make`
+| Built-in | Description |
+|---|---|
+| `echo` | Prints arguments |
+| `cd` | Changes directory |
+| `pwd` | Prints the current directory |
+| `export` | Adds or updates environment variables |
+| `unset` | Removes environment variables |
+| `env` | Prints the environment |
+| `exit` | Exits the shell |
 
-Install readline if needed:
+## Project structure
 
-```bash
-# macOS
-brew install readline
-
-# Debian/Ubuntu
-sudo apt-get install libreadline-dev
+```text
+minishell/
+├── inc/
+├── lib/
+├── src/
+│   ├── core/
+│   ├── lexer/
+│   ├── expander/
+│   ├── parser/
+│   ├── executer/
+│   ├── builtins/
+│   └── utils/
+└── Makefile
 ```
 
-### Compilation
+The main stages are split as follows:
+
+- `lexer/` turns raw input into tokens
+- `expander/` processes `$VAR` and quote rules
+- `parser/` builds command and redirection structures
+- `executer/` launches pipelines and external commands
+- `builtins/` contains shell built-in implementations
+- `utils/` contains environment management, signals, cleanup, and status helpers
+
+## Build
 
 ```bash
-git clone https://github.com/ryildiri/minishell.git
-cd minishell
 make
 ```
 
-| Rule | Effect |
-|---|---|
-| `make` | Compiles the project |
-| `make clean` | Removes object files |
-| `make fclean` | Removes object files and the executable |
-| `make re` | Full recompilation |
+Common targets:
 
-### Execution
+```bash
+make clean
+make fclean
+make re
+```
+
+The project links against `readline`.
+
+## Run
 
 ```bash
 ./minishell
 ```
 
----
+Example session:
 
-## Resources
+```bash
+minishell$ echo hello | wc -c
+minishell$ export NAME=asari
+minishell$ echo "$NAME"
+minishell$ cat input.txt > out.txt
+```
 
-### Documentation
+## Signal handling
 
-- [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/bash.html)
-- [POSIX Shell Specification](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html)
-- [readline Documentation](https://tiswww.case.edu/php/chet/readline/readline.html)
+The shell includes dedicated signal setup for:
 
-### Key Man Pages
+- the main interactive prompt
+- child processes
+- heredoc input
 
-- `man 2 fork`, `man 3 execve`, `man 2 pipe`, `man 2 dup2`, `man 2 waitpid`, `man 2 sigaction`
+That keeps the shell responsive to `Ctrl+C`, `Ctrl+D`, and other terminal interrupts.
 
-### Articles
+## Memory management
 
-- [Writing a Shell in C — Stephen Brennan](https://brennan.io/2015/01/16/write-a-shell-in-c/)
-- [The TTY demystified](https://www.linusakesson.net/programming/tty/)
+The project uses a custom collector layer to track temporary and persistent allocations. That makes it easier to free parser and execution artifacts without leaking memory across complex command chains.
 
-### Testers
+## Notes
 
-- [minishell_tester by LucasKuhn](https://github.com/LucasKuhn/minishell_tester)
-- [42 minishell tester by zstenger](https://github.com/zstenger93/42_minishell_tester)
-
-### AI Usage
-
-- **Testing** — Creating challenging tests for the program
-- **Concept Explanations** — Explaining how `dup2`, heredocs, and signal processing interact
-- **Architectural Evaluation** — "The good and bad aspects of the project architecture are listed, and recommendations are received, such as the classification structure, appropriate file and function naming conventions"
-
-Artificial intelligence was not used in the creation or writing of any core application. All code was written and understood by the project authors.
+- Commands are resolved through `PATH` or by absolute/relative path.
+- Redirections are handled separately from command execution.
+- The codebase follows a modular layout so the lexer, parser, and executor can evolve independently.
+- The implementation is intended for Linux or macOS environments with `readline` installed.
